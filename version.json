@@ -1,10 +1,11 @@
 {
- "version": "6.89",
- "file": "Masters_Office_6.89.html",
+ "version": "6.90",
+ "file": "Masters_Office_6.90.html",
  "date": "2026-12-06",
- "size": 3788975,
- "sha256": "653d095dd2d617b3a7bb752d93125f9dcc7d3c4537d8fd4e6965de467629dc8b",
+ "size": 3789354,
+ "sha256": "a16f84b72f62c1e1053c5fe46da565584b9c93901cc643a53ce598740b51f987",
  "notes": [
-  "Updates: three download addresses tried in turn (GitHub Pages, GitHub raw, jsDelivr) - works behind more ship firewalls"
+  "Check for updates also in Payroll \u203a Pay data, and \"Program updates\" in the Canteen menu",
+  "Test of the online update"
  ]
 }
