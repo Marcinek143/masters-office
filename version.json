@@ -1,11 +1,10 @@
 {
- "version": "6.88",
- "file": "Masters_Office_6.88.html",
+ "version": "6.89",
+ "file": "Masters_Office_6.89.html",
  "date": "2026-12-06",
- "size": 3787345,
- "sha256": "061bfa89abf1ce532444b0c99760c4aa58b17a01a667cf5a7097d96e39508be7",
+ "size": 3788975,
+ "sha256": "653d095dd2d617b3a7bb752d93125f9dcc7d3c4537d8fd4e6965de467629dc8b",
  "notes": [
-  "Handover: the company handing-over record (PDF form) is removed",
-  "Online update tested"
+  "Updates: three download addresses tried in turn (GitHub Pages, GitHub raw, jsDelivr) - works behind more ship firewalls"
  ]
 }
