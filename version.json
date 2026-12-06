@@ -1,11 +1,11 @@
 {
- "version": "6.95",
- "file": "Masters_Office_6.95.html",
+ "version": "6.96",
+ "file": "Masters_Office_6.96.html",
  "date": "2026-12-06",
- "size": 3794125,
- "sha256": "16e5e57a7eba4c83a7135b7d6a0cefbb3e246c31253588a4d25bb602625cee45",
+ "size": 3794939,
+ "sha256": "5102de5120c5194bd7d37e27ac79763441763dcc09a6ffe0a338d77f4a6b23c1",
  "notes": [
-  "Settings \u203a Data & backup redesigned: status tiles, action buttons, no empty spaces"
+  "Updates through cdn.jsdelivr.net see a new version within minutes (not after up to 12 hours)"
  ],
  "history": {
   "6.77": [
@@ -65,6 +65,9 @@
   ],
   "6.95": [
    "Settings \u203a Data & backup redesigned: status tiles, action buttons, no empty spaces"
+  ],
+  "6.96": [
+   "Updates through cdn.jsdelivr.net see a new version within minutes (not after up to 12 hours)"
   ]
  }
 }
