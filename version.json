@@ -1,0 +1,13 @@
+{
+ "version": "6.87",
+ "file": "Masters_Office_6.87.html",
+ "date": "2026-12-06",
+ "size": 3799003,
+ "sha256": "01e3c27154e19f9638227afb6d867be2c85f45bf06e58f9f7a08ccad4666df9c",
+ "notes": [
+  "Program updates: Check for updates and one-click Update in Settings \u203a Data",
+  "Crew change is in Payroll (6.85)",
+  "Final wages paid in cash on board go to SC-205 automatically (6.84)",
+  "Public build: example names removed from the SC-201 Excel template"
+ ]
+}
