@@ -1,10 +1,10 @@
 {
- "version": "6.91",
- "file": "Masters_Office_6.91.html",
+ "version": "6.92",
+ "file": "Masters_Office_6.92.html",
  "date": "2026-12-06",
  "size": 3789918,
- "sha256": "7fc53219782cea39d17c9d7b4db576ec3722a5f03246677e6adc6fab0a6ee279",
+ "sha256": "2a01519ae844b40bc91721408dff39676ee4e06623a831a6019305c67ccfb7af",
  "notes": [
-  "Updates: all download addresses are asked at once and the newest version wins - no more \"latest\" from an old copy"
+  "Test release - checking the online update from 6.91"
  ]
 }
