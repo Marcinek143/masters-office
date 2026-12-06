@@ -1,11 +1,11 @@
 {
- "version": "6.93",
- "file": "Masters_Office_6.93.html",
+ "version": "6.95",
+ "file": "Masters_Office_6.95.html",
  "date": "2026-12-06",
- "size": 3790884,
- "sha256": "839320af0d5d1469c53fbb05ffffb1026c80a13c3103c7ecf0a809dbe668afd6",
+ "size": 3794125,
+ "sha256": "16e5e57a7eba4c83a7135b7d6a0cefbb3e246c31253588a4d25bb602625cee45",
  "notes": [
-  "Updates: the update message lists everything that changed since your version"
+  "Settings \u203a Data & backup redesigned: status tiles, action buttons, no empty spaces"
  ],
  "history": {
   "6.77": [
@@ -59,6 +59,12 @@
   ],
   "6.93": [
    "Updates: the update message lists everything that changed since your version"
+  ],
+  "6.94": [
+   "Pay data page: Program updates moved to the right column - no empty space"
+  ],
+  "6.95": [
+   "Settings \u203a Data & backup redesigned: status tiles, action buttons, no empty spaces"
   ]
  }
 }
