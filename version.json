@@ -1,10 +1,64 @@
 {
- "version": "6.92",
- "file": "Masters_Office_6.92.html",
+ "version": "6.93",
+ "file": "Masters_Office_6.93.html",
  "date": "2026-12-06",
- "size": 3789918,
- "sha256": "2a01519ae844b40bc91721408dff39676ee4e06623a831a6019305c67ccfb7af",
+ "size": 3790884,
+ "sha256": "839320af0d5d1469c53fbb05ffffb1026c80a13c3103c7ecf0a809dbe668afd6",
  "notes": [
-  "Test release - checking the online update from 6.91"
- ]
+  "Updates: the update message lists everything that changed since your version"
+ ],
+ "history": {
+  "6.77": [
+   "New name: Master's Office (canteen, payroll & cash, handover) - file and start screen renamed; the data folder is unchanged"
+  ],
+  "6.78": [
+   "Reports: long names wrap onto two lines on screen instead of running over the next column (SC-212 and others)"
+  ],
+  "6.79": [
+   "Canteen \u203a Reports: new Sundries report (month-end) - every issue, totals per recipient and port, signatures; also in the month-end pack"
+  ],
+  "6.80": [
+   "Welfare / Expired / Sundries report: new summary of its own items (crew sales no longer shown there)"
+  ],
+  "6.81": [
+   "Order tickets print on one A4 sheet (both tickets complete)"
+  ],
+  "6.82": [
+   "Overtime: for less than a full month the guaranteed OT counts only for the days on board - officers (allotment card: total OT box, over-guarantee calculated, can be changed) and ratings (EOT from the overtime PDF)"
+  ],
+  "6.83": [
+   "Allotment calculations: a planned promotion counts with its new wages from the planned date",
+   "Allotment calculations: declared allotments per officer - filled into Allotment requested every month, can be changed per month"
+  ],
+  "6.84": [
+   "Final wages: an amount in Paid in cash on board goes to the SC-205 cash book automatically (Edit possible)"
+  ],
+  "6.85": [
+   "Crew change moved to Payroll (stays in the Canteen menu on canteen-only PCs)"
+  ],
+  "6.86": [
+   "Program updates: Check for updates and one-click Update (Settings \u203a Data)"
+  ],
+  "6.87": [
+   "Program file cleaned of example names"
+  ],
+  "6.88": [
+   "Handover: the company handing-over record (PDF form) removed"
+  ],
+  "6.89": [
+   "Updates work behind more ship firewalls (three download addresses)"
+  ],
+  "6.90": [
+   "Check for updates also in Payroll \u203a Pay data, and Program updates in the Canteen menu"
+  ],
+  "6.91": [
+   "Updates: the newest version is always found, even if one download address shows an old copy"
+  ],
+  "6.92": [
+   "Test release of the online update"
+  ],
+  "6.93": [
+   "Updates: the update message lists everything that changed since your version"
+  ]
+ }
 }
