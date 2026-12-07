@@ -1,11 +1,12 @@
 {
- "version": "6.96",
- "file": "Masters_Office_6.96.html",
- "date": "2026-12-06",
- "size": 3794939,
- "sha256": "5102de5120c5194bd7d37e27ac79763441763dcc09a6ffe0a338d77f4a6b23c1",
+ "version": "6.97",
+ "file": "Masters_Office_6.97.html",
+ "date": "2026-12-07",
+ "size": 3812483,
+ "sha256": "052197abade499f90c5637e52baf6c1bdc75fe2aa72019b62707fe6883fe7ec1",
  "notes": [
-  "Updates through cdn.jsdelivr.net see a new version within minutes (not after up to 12 hours)"
+  "Cash box SC-205: new \ud83d\udcca SC-205 Excel button - the complete form as an Excel file (also in the month-end Excel ZIP)",
+  "Canteen \u203a Products & count: new \ud83d\udcca Excel button - inventory of the month or the full product list"
  ],
  "history": {
   "6.77": [
@@ -68,6 +69,10 @@
   ],
   "6.96": [
    "Updates through cdn.jsdelivr.net see a new version within minutes (not after up to 12 hours)"
+  ],
+  "6.97": [
+   "Cash box SC-205: new \ud83d\udcca SC-205 Excel button - the complete form as an Excel file (also in the month-end Excel ZIP)",
+   "Canteen \u203a Products & count: new \ud83d\udcca Excel button - inventory of the month or the full product list"
   ]
  }
 }

@@ -1282,7 +1282,7 @@ const SC212_TPL = {"styles": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalon
    Data rules follow the Excel workbook V7.5 (tables tblCrew, tblProducts, tblSales,
    tblStockIn, tblExpired, tblSundries, tblContracts, tblAudit and the Lists sheet).
    ===================================================================== */
-const APP_VER = '6.96';
+const APP_VER = '6.97';
 const SCHEMA = 1;
 const DATA_FILE = 'canteen-data.json';
 const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -1706,7 +1706,7 @@ function renderReport(rep) {
     ${s.total ? totalRow(s) : ''}</tbody></table></div>`).join('');
   if (rep.bare) return `${pageHead(esc(rep.title), rep.lead || '', `${repBack()}<button class="qb" data-act="rep-print">🖨 Print / PDF</button>${rep.extra || ''}`)}
    ${rep.controls ? `<div class="toolbar">${rep.controls}</div>` : ''}<div class="paperw printable rpaper bare${rep.cls ? ' ' + rep.cls : ''}" id="report">${rep.custom}</div></div>`;
-  return `${pageHead(esc(rep.title), '', `${repBack()}<button class="qb" data-act="rep-print">🖨 Print / PDF</button>`)}
+  return `${pageHead(esc(rep.title), '', `${repBack()}<button class="qb" data-act="rep-print">🖨 Print / PDF</button>${rep.extra || ''}`)}
    ${rep.controls ? `<div class="toolbar">${rep.controls}</div>` : ''}
    <div class="paperw printable rpaper${rep.cls ? ' ' + rep.cls : ''}${rep.wide ? ' landscape' : ''}${rep.grow ? ' grow' : ''}" id="report"><div class="rband">${esc((DB.meta.vessel || 'VESSEL').toUpperCase())}  ·  ${esc(rep.band || 'ONBOARD CANTEEN')}</div><div class="rstrip">${esc(rep.sub || rep.title.toUpperCase())}</div>
    <div class="rmeta">${meta}<div><span>Generated</span><b>${esc(stamp().slice(0, 16).replace(/^(\d{4})-(\d{2})-(\d{2})/, (m, y, mo, d) => fmtDL(y + '-' + mo + '-' + d)))}</b></div></div>${secs}<div class="rend">${rep.summary ? summaryBox(rep.summary) : ''}${rep.note ? `<p class="rnote">${esc(rep.note)}</p>` : ''}${rep.sign || ''}</div><div class="rfoot"><span>Master's Office ${APP_VER}</span><span>${esc(rep.file || '')}</span></div></div></div>`;
@@ -2482,7 +2482,7 @@ function productsPage() {
      <td class="r num ${d < 0 ? 'neg' : d > 0 ? 'pos' : ''}" data-diff="${esc(p.name)}">${d === null ? '' : (d > 0 ? '+' : '') + r2(d)}</td><td class="r num">${usd(Math.max(0, x.closing) * x.periodPrice)}</td><td>${st}</td>
      <td><button class="mini" data-editp="${esc(p.name)}">Edit</button></td></tr>`;
   }).join('');
-  $('#main').innerHTML = pageHead('≡ Products, inventory &amp; count', `Book stock for ${MON[V.m]} ${V.y}, valued at ${c.cur ? 'current sale prices' : 'the prices valid at month end'}. Type counted quantities in the COUNT column, then press POST COUNT DIFFERENCES.`, `<button class="qb" data-act="new-product">+ New product</button>`) + COUNT_HELP + `
+  $('#main').innerHTML = pageHead('≡ Products, inventory &amp; count', `Book stock for ${MON[V.m]} ${V.y}, valued at ${c.cur ? 'current sale prices' : 'the prices valid at month end'}. Type counted quantities in the COUNT column, then press POST COUNT DIFFERENCES.`, `<button class="qb xl" data-act="prod-xlsx" title="Save the inventory of this month or the product list as an Excel file">📊 Excel</button><button class="qb" data-act="new-product">+ New product</button>`) + COUNT_HELP + `
    <div class="toolbar"><input id="search" placeholder="Search product or category…" value="${esc(V.q)}" aria-label="Search">
     <div class="seg"><button class="${V.countMode ? '' : 'on'}" data-act="cmode" data-v="">Full view</button><button class="${V.countMode ? 'on' : ''}" data-act="cmode" data-v="1">✎ Count mode</button></div>
     <b class="num">Closing value ${usd(tot)}</b><span class="mute" id="cnt-sum">${countSummary()}</span>
@@ -3686,7 +3686,7 @@ function cashPage() {
   const cU = countTotal(cnt, 'USD'), cE = countTotal(cnt, 'EUR'), dU = cU === null ? null : r2(cU - bm.cf.USD), dE = cE === null ? null : r2(cE - bm.cf.EUR);
   const cntRows = cur => NOTES[cur].map(n => `<tr><td>${cur === 'EUR' ? '€' : '$'}${n}</td><td class="c"><input class="cellin num c" type="number" min="0" step="1" data-pcnt="${cur}" data-n="${n}" value="${esc(cnt && cnt[cur] ? cnt[cur][n] ?? '' : '')}"></td><td class="r num" id="cv${cur}${n}">${cnt && cnt[cur] && num(cnt[cur][n]) ? m2(n * num(cnt[cur][n])) : ''}</td></tr>`).join('')
     + `<tr><td>coins / other</td><td class="c"><input class="cellin num c" type="number" min="0" step="any" data-pcnt="${cur}" data-n="other" value="${esc(cnt && cnt[cur] ? cnt[cur].other ?? '' : '')}"></td><td></td></tr>`;
-  $('#main').innerHTML = pageHead('🏦 Cash box · SC-205', 'One cash book in USD and EUR. Type receipts and payments here - cash advances and the canteen cash sales are posted by themselves (marked AUTO, click the label to open the page they come from).', `<button class="qb" data-go="sc205">🖨 SC-205 · Print / PDF</button>${bm.closed ? '' : '<button class="qb" data-pa="pay-close">🔒 Close ' + MON[V.m] + '</button>'}`) + closedBar(k) + `
+  $('#main').innerHTML = pageHead('🏦 Cash box · SC-205', 'One cash book in USD and EUR. Type receipts and payments here - cash advances and the canteen cash sales are posted by themselves (marked AUTO, click the label to open the page they come from).', `<button class="qb" data-go="sc205">🖨 SC-205 · Print / PDF</button><button class="qb xl" data-pa="sc205-xlsx">📊 SC-205 Excel</button>${bm.closed ? '' : '<button class="qb" data-pa="pay-close">🔒 Close ' + MON[V.m] + '</button>'}`) + closedBar(k) + `
    ${ctmPendingBar(k)}<div class="cbgrid">
     <section class="panel"><div class="ph">CASH BOOK · ${MON[V.m].toUpperCase()} ${V.y}<span class="phb"><button class="mini" data-pa="cash-add" data-dir="in">+ Receipt</button><button class="mini" data-pa="cash-add" data-dir="out">+ Payment</button><button class="mini" data-pa="cash-deliv">+ Canteen delivery paid in cash</button></span></div>
      <div class="scroll"><table class="pt cb"><thead><tr><th>DATE</th><th>DESCRIPTION</th><th>SOURCE</th><th class="r">IN USD</th><th class="r">OUT USD</th><th class="r">IN EUR</th><th class="r">OUT EUR</th><th></th></tr></thead><tbody>
@@ -3881,7 +3881,7 @@ function repSC205() {
     {title: 'BALANCES TO NEXT MONTH', cols: [{h: 'DATE', f: 'd'}, {h: ' '}, {h: 'EURO', f: 'm2', cls: 'r'}, {h: 'USD', f: 'm2', cls: 'r'}], rows: [[lastDay(V.y, V.m), 'BALANCE CASH TO NEXT MONTH', bm.cf.EUR, bm.cf.USD], [lastDay(V.y, V.m), 'BALANCE BONDED STORES TO NEXT MONTH', 0, bs.cf]],
       total: ['', 'GRAND TOTAL BALANCES (CASH + BONDED)', bm.cf.EUR, bm.cf.USD + bs.cf]}];
 
-  return {id: 'sc205', band: 'PAYROLL & CASH', colw: [13, 57, 15, 15], file: 'SC-205_Cash_Box_' + k, title: '🏦 SC-205 Cash box report', sub: 'CASH BOX REPORT · SC-205',
+  return {id: 'sc205', band: 'PAYROLL & CASH', colw: [13, 57, 15, 15], extra: '<button class="qb xl" data-pa="sc205-xlsx">📊 SC-205 Excel</button>', file: 'SC-205_Cash_Box_' + k, title: '🏦 SC-205 Cash box report', sub: 'CASH BOX REPORT · SC-205',
     meta: [['Vessel', M.vessel || '—'], ['Master', M.master || '—'], ['Month', MON[V.m] + ' ' + V.y]], sections: S,
     summary: [['Cash USD to next month', '$ ' + m2(bm.cf.USD)], ['Cash EUR to next month', '€ ' + m2(bm.cf.EUR)], ['Bonded stores USD', '$ ' + m2(bs.cf)]].concat([['GRAND TOTAL USD', '$ ' + m2(bm.cf.USD + bs.cf), 1]]),
     note: (bs.parts.some(x => x[0] === 'Price changes / revaluation') ? 'Bonded stores, sales and stock at average invoice cost; prices changed by hand on Products show as price changes / revaluation. ' : '') + 'At the end of each month to be forwarded to the office together with SC-212. Supporting vouchers to be kept on board.', sign: masterSign()};
@@ -5031,6 +5031,7 @@ async function packZip() {
   const k = curMK(), items = packItems(k).filter(it => it.has && !(V.packOff || {})[it.key]), got = [], keepV = Object.assign({}, V);
   XCAP = got;
   try {
+    if (items.some(it => it.key === 'sc205')) sc205Xlsx();
     if (items.some(it => it.key === 'sc212')) sc212Xlsx();
     for (const it of items.filter(it => it.rid === 'eot')) withV(it.st, () => eotExport());
     if (items.some(it => it.key === 'p-fwa')) withV({fwaSel: officersOf(k).off[0].name}, () => fwaXlsx(true));
@@ -5838,6 +5839,144 @@ function eotExport() {
   audit('Excel export', name); changed(); toast('✓ ' + name + ' saved to Downloads');
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-pa="eot-xlsx"]'); if (b) eotExport(); });
+
+/* =====================================================================
+   SIMPLE STYLED EXCEL (6.97) - SC-205 cash box form, canteen product list / inventory
+   sheet = {name, cols:[width], rows:[[cell]] (cell = {v, s, f} or null), merges:['A1:D1'], landscape, fit}
+   ===================================================================== */
+const XLS = ['', 'title', 'bold', 'txt', 'm2', 'date', 'head', 'subh', 'totl', 'totn', 'note', 'int', 'boldv', 'boldd', 'qty', 'headr', 'sumbig'];
+const xs = n => XLS.indexOf(n);
+const XL_STYLES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+  + '<numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0.00"/><numFmt numFmtId="165" formatCode="d\\-mmm\\-yy"/></numFmts>'
+  + '<fonts count="5"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="14"/><name val="Arial"/></font><font><b/><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><i/><sz val="9"/><name val="Arial"/></font></fonts>'
+  + '<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F3A5F"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCE6F1"/><bgColor indexed="64"/></patternFill></fill></fills>'
+  + '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color auto="1"/></left><right style="thin"><color auto="1"/></right><top style="thin"><color auto="1"/></top><bottom style="thin"><color auto="1"/></bottom><diagonal/></border></borders>'
+  + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="17">'
+  + '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'                                                     // 0
+  + '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>'                                       // 1 title
+  + '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>'                                       // 2 bold
+  + '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>'   // 3 txt
+  + '<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>'             // 4 m2
+  + '<xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left"/></xf>'   // 5 date
+  + '<xf numFmtId="0" fontId="3" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>'   // 6 head
+  + '<xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"/>'        // 7 subh
+  + '<xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right"/></xf>'   // 8 totl
+  + '<xf numFmtId="164" fontId="2" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/>'   // 9 totn
+  + '<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>'   // 10 note
+  + '<xf numFmtId="1" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf>'   // 11 int
+  + '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="left"/></xf>'   // 12 boldv
+  + '<xf numFmtId="15" fontId="2" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyAlignment="1"><alignment horizontal="left"/></xf>'   // 13 boldd
+  + '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/>'                                     // 14 qty (general number)
+  + '<xf numFmtId="0" fontId="3" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center" wrapText="1"/></xf>'   // 15 headr
+  + '<xf numFmtId="164" fontId="3" fillId="2" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/>'   // 16 sumbig
+  + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+const xCol = i => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = (i - m - 1) / 26; } return s; };
+function xlBook(sheets) {
+  const cell = (ref, c) => { if (!c) return ''; const s = c.s ? ` s="${xs(c.s)}"` : '', v = c.v;
+    if (c.f) return `<c r="${ref}"${s}><f>${xe(c.f)}</f>${typeof v === 'number' ? `<v>${r2(v)}</v>` : ''}</c>`;
+    if (v === '' || v === null || v === undefined) return `<c r="${ref}"${s}/>`;
+    return typeof v === 'number' ? `<c r="${ref}"${s}><v>${v}</v></c>` : `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${xe(v)}</t></is></c>`; };
+  const sx = sheets.map(S => {
+    const nc = Math.max(S.cols.length, ...S.rows.map(r => (r && r.c ? r.c : r || []).length));
+    const rows = S.rows.map((r, i) => { const cs = r && r.c ? r.c : r || [], ht = r && r.ht ? ` ht="${r.ht}" customHeight="1"` : ''; return `<row r="${i + 1}"${ht}>${cs.map((c, j) => cell(xCol(j) + (i + 1), c)).join('')}</row>`; }).join('');
+    const pr = S.repeat ? '' : '';
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:${xCol(nc - 1)}${S.rows.length}"/>`
+      + `<sheetViews><sheetView workbookViewId="0" showGridLines="0"${S.freeze ? '' : ''}>${S.freeze ? `<pane ySplit="${S.freeze}" topLeftCell="A${S.freeze + 1}" activePane="bottomLeft" state="frozen"/>` : ''}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>`
+      + `<cols>${S.cols.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows}</sheetData>`
+      + (S.merges && S.merges.length ? `<mergeCells count="${S.merges.length}">${S.merges.map(m => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : '') + pr
+      + `<printOptions horizontalCentered="1"/><pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="${S.landscape ? 'landscape' : 'portrait'}" fitToWidth="1" fitToHeight="0"/></worksheet>`;
+  });
+  const sn = sheets.map(S => S.name.replace(/[\\/?*[\]:]/g, ' ').slice(0, 31));
+  const files = [['[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+      + sx.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') + '</Types>'],
+    ['_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>'
+      + sn.map((n, i) => `<sheet name="${xe(n)}" sheetId="${i + 1}" r:id="rS${i + 1}"/>`).join('') + '</sheets><definedNames>'
+      + sheets.map((S, i) => S.repeat ? `<definedName name="_xlnm.Print_Titles" localSheetId="${i}">'${xe(sn[i])}'!$${S.repeat}:$${S.repeat}</definedName>` : '').join('') + '</definedNames><calcPr fullCalcOnLoad="1"/></workbook>'],
+    ['xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+      + sx.map((_, i) => `<Relationship Id="rS${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')
+      + '<Relationship Id="rY" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+    ['xl/styles.xml', XL_STYLES], ...sx.map((x, i) => [`xl/worksheets/sheet${i + 1}.xml`, x])];
+  return XZ.zip(files.map(([n, t]) => [n, t.replace('<definedNames></definedNames>', '')]));
+}
+const xlFileVessel = () => (DB.meta.vessel || 'VESSEL').toUpperCase().replace(/\s+/g, '_').replace(/[^\w.-]/g, '');
+
+/* SC-205 cash box report - the same form as Print / PDF, with live totals */
+function sc205Xlsx() {
+  const k = curMK(), bm = bookMonth(k), M = DB.meta;
+  if (!bm.bf) return toast('The cash book is not started for this month.', true);
+  const rep = repSC205(), T = s => ({v: s, s: 'txt'}), N = v => ({v: v === '' || v === null || v === undefined ? '' : r2(v), s: 'm2'}), D = d => ({v: d ? xSerial(d) : '', s: 'date'});
+  const R = [], mg = [], add = (r, ht) => { R.push(ht ? {c: r, ht} : r); return R.length; };
+  add([{v: (M.vessel || '').toUpperCase(), s: 'title'}]); mg.push('A1:D1');
+  add([{v: 'CASH BOX REPORT · SC-205', s: 'bold'}]); mg.push('A2:D2');
+  add([]);
+  add([{v: 'Vessel', s: 'bold'}, {v: M.vessel || '', s: 'boldv'}, {v: 'Month', s: 'bold'}, {v: MON[V.m] + ' ' + V.y, s: 'boldv'}]);
+  add([{v: 'Master', s: 'bold'}, {v: M.master || '', s: 'boldv'}, {v: 'Rate', s: 'bold'}, {v: rateOf(k) ? '1 EUR = ' + rateOf(k) + ' USD' : '', s: 'boldv'}]);
+  const totRows = [];
+  rep.sections.forEach((S, si) => {
+    add([]); const tr = add([{v: S.title, s: 'bold'}]); mg.push(`A${tr}:D${tr}`);
+    add([{v: 'DATE', s: 'head'}, {v: 'DESCRIPTION', s: 'head'}, {v: 'EURO', s: 'headr'}, {v: 'USD', s: 'headr'}], 18);
+    const first = R.length + 1;
+    S.rows.forEach(r => { const c = Array.isArray(r) ? r : r.cells, sub = !Array.isArray(r) && r.cls === 'subh';
+      if (sub) add([{v: '', s: 'subh'}, {v: c[1], s: 'subh'}, {v: '', s: 'subh'}, {v: '', s: 'subh'}]);
+      else add([D(c[0]), T(c[1]), N(c[2]), N(c[3])]); });
+    const last = R.length, t = S.total;
+    const row = add([{v: '', s: 'totl'}, {v: t[1], s: 'totl'}, {v: r2(t[2]), s: 'totn', f: `SUM(C${first}:C${last})`}, {v: r2(t[3]), s: 'totn', f: `SUM(D${first}:D${last})`}], 18);
+    totRows.push(row);
+  });
+  add([]);
+  const bRow = totRows[2] - 2;   // balances: cash row, bonded row
+  add([{v: '', s: 0}, {v: 'Cash USD to next month', s: 'txt'}, {v: '', s: 'txt'}, {v: r2(bm.cf.USD), s: 'm2', f: `D${bRow}`}]);
+  add([{v: '', s: 0}, {v: 'Cash EUR to next month', s: 'txt'}, {v: r2(bm.cf.EUR), s: 'm2', f: `C${bRow}`}, {v: '', s: 'txt'}]);
+  add([{v: '', s: 0}, {v: 'Bonded stores USD', s: 'txt'}, {v: '', s: 'txt'}, {v: r2(bonded(k).cf), s: 'm2', f: `D${bRow + 1}`}]);
+  add([{v: '', s: 0}, {v: 'GRAND TOTAL USD', s: 'head'}, {v: '', s: 'head'}, {v: r2(bm.cf.USD + bonded(k).cf), s: 'sumbig', f: `D${bRow}+D${bRow + 1}`}], 18);
+  add([]); const nr = add([{v: rep.note, s: 'note'}], 30); mg.push(`A${nr}:D${nr}`);
+  add([]); add([]);
+  add([{v: '', s: 0}, {v: '', s: 0}, {v: '______________________________', s: 0}]); const sr = R.length; mg.push(`C${sr}:D${sr}`);
+  add([{v: '', s: 0}, {v: '', s: 0}, {v: 'Master ' + (M.master || ''), s: 'bold'}]); mg.push(`C${sr + 1}:D${sr + 1}`);
+  add([{v: '', s: 0}, {v: '', s: 0}, {v: "signature & ship's stamp", s: 'note'}]); mg.push(`C${sr + 2}:D${sr + 2}`);
+  const name = xlFileVessel() + '_SC-205_Cash_Box_' + MON[V.m].toUpperCase() + '_' + V.y + '.xlsx';
+  saveXlsx(name, xlBook([{name: 'SC-205 Cash box', cols: [12, 52, 16, 16], rows: R, merges: mg}])); if (XCAP) return;
+  audit('Excel export', name); changed(); toast('✓ ' + name + ' saved to Downloads');
+}
+
+/* Canteen: product list (all products) or inventory of the month (book stock) */
+function prodXlsx(kind) {
+  const c = calc(V.y, V.m), k = mkey(V.y, V.m), cnt = DB.counts[k] || {}, M = DB.meta, srt = (u, v) => catIdx(u.cat) - catIdx(v.cat) || u.name.localeCompare(v.name);
+  const R = [], mg = [], add = (r, ht) => { R.push(ht ? {c: r, ht} : r); return R.length; }, H = (t, r) => ({v: t, s: r ? 'headr' : 'head'});
+  const by = {}; c.list.forEach(x => { by[x.p.name] = x; });
+  let sheet;
+  if (kind === 'list') {
+    const L = DB.products.slice().sort(srt);
+    add([{v: (M.vessel || '').toUpperCase() + ' · CANTEEN PRODUCT LIST', s: 'title'}]); mg.push('A1:H1');
+    add([{v: 'As of ' + fmtD(today()) + ' · ' + L.length + ' products', s: 'bold'}]); mg.push('A2:H2'); add([]);
+    add([H('NO.'), H('PRODUCT'), H('CATEGORY'), H('UNIT'), H('SALE PRICE USD', 1), H('MIN. STOCK', 1), H('ON HAND', 1), H('STATUS')], 18);
+    const f = R.length + 1;
+    L.forEach((p, i) => { const x = by[p.name]; add([{v: i + 1, s: 'int'}, {v: p.name, s: 'txt'}, {v: p.cat || '', s: 'txt'}, {v: p.unit || '', s: 'txt'}, {v: p.price != null ? r2(p.price) : '', s: 'm2'}, {v: p.min || '', s: 'qty'}, {v: x ? x.closing : 0, s: 'qty'}, {v: p.status !== 'Active' ? 'Discontinued' : x && x.closing > 0 ? 'In stock' : 'No stock', s: 'txt'}]); });
+    sheet = {name: 'Product list', cols: [6, 36, 20, 10, 14, 11, 11, 14], rows: R, merges: mg, freeze: f - 1, repeat: f - 1};
+  } else {
+    const L = c.list.filter(x => x.closing > 0 || cnt[x.p.name] !== undefined).map(x => Object.assign({name: x.p.name, cat: x.p.cat}, x)).sort(srt);
+    add([{v: (M.vessel || '').toUpperCase() + ' · CANTEEN INVENTORY', s: 'title'}]); mg.push('A1:M1');
+    add([{v: MON[V.m] + ' ' + V.y + ' · book stock at ' + (c.cur ? 'current sale prices' : 'the prices valid at month end') + (isClosed(c.a) ? ' · month closed' : ''), s: 'bold'}]); mg.push('A2:M2'); add([]);
+    add([H('NO.'), H('PRODUCT'), H('CATEGORY'), H('UNIT'), H('PRICE USD', 1), H('OPENING', 1), H('IN', 1), H('SOLD', 1), H('EXP / SUN', 1), H('BOOK', 1), H('COUNT', 1), H('DIFF', 1), H('VALUE USD', 1)], 30);
+    const f = R.length + 1;
+    L.forEach((x, i) => { const r = R.length + 1, v = cnt[x.name];
+      add([{v: i + 1, s: 'int'}, {v: x.name, s: 'txt'}, {v: x.cat || '', s: 'txt'}, {v: x.p.unit || '', s: 'txt'}, {v: r2(x.periodPrice), s: 'm2'}, {v: x.open, s: 'qty'}, {v: x.pin || 0, s: 'qty'}, {v: x.psold || 0, s: 'qty'}, {v: (x.pexp + x.psun) || 0, s: 'qty'},
+        {v: x.closing, s: 'qty', f: `F${r}+G${r}-H${r}-I${r}`}, {v: v === undefined ? '' : v, s: 'qty'}, v === undefined ? {v: '', s: 'qty'} : {v: r2(v - x.closing), s: 'qty', f: `K${r}-J${r}`}, {v: r2(Math.max(0, x.closing) * x.periodPrice), s: 'm2', f: `MAX(0,J${r})*E${r}`}]); });
+    const l = R.length, tot = L.reduce((s, x) => s + Math.max(0, x.closing) * x.periodPrice, 0);
+    add([{v: '', s: 'totl'}, {v: 'TOTAL', s: 'totl'}, ...Array(10).fill({v: '', s: 'totl'}), {v: r2(tot), s: 'totn', f: `SUM(M${f}:M${l})`}], 18);
+    sheet = {name: 'Inventory ' + MON[V.m].slice(0, 3) + ' ' + V.y, cols: [6, 34, 18, 9, 11, 10, 8, 8, 10, 9, 9, 8, 13], rows: R, merges: mg, landscape: true, freeze: f - 1, repeat: f - 1};
+  }
+  const name = xlFileVessel() + (kind === 'list' ? '_Canteen_Product_List_' + today() : '_Canteen_Inventory_' + MON[V.m].toUpperCase() + '_' + V.y) + '.xlsx';
+  saveXlsx(name, xlBook([sheet])); audit('Excel export', name); changed(); toast('✓ ' + name + ' saved to Downloads');
+}
+function prodXlsxDialog() {
+  dialog({title: '📊 Excel · canteen products', ok: 'Save Excel', html: `<p>Choose what to save:</p>
+   <label class="chk" style="display:flex;gap:8px;align-items:flex-start;margin:8px 0"><input type="radio" name="k" value="inv" checked><span><b>Inventory · ${MON[V.m]} ${V.y}</b><br><small class="mute">products in stock: opening, in, sold, expired / sundries, book stock, count, value</small></span></label>
+   <label class="chk" style="display:flex;gap:8px;align-items:flex-start;margin:8px 0"><input type="radio" name="k" value="list"><span><b>Product list</b><br><small class="mute">all products: category, unit, sale price, minimum stock, on hand, status</small></span></label>`,
+   onOk: f => { prodXlsx(f.querySelector('[name="k"]:checked').value); return true; }});
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-pa="sc205-xlsx"]')) sc205Xlsx(); else if (e.target.closest('[data-act="prod-xlsx"]')) prodXlsxDialog(); });
 
 'use strict';
 /* =====================================================================
