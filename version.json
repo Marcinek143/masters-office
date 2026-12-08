@@ -1,12 +1,12 @@
 {
- "version": "6.97",
- "file": "Masters_Office_6.97.html",
- "date": "2026-12-07",
- "size": 3812483,
- "sha256": "052197abade499f90c5637e52baf6c1bdc75fe2aa72019b62707fe6883fe7ec1",
+ "version": "6.98",
+ "file": "Masters_Office_6.98.html",
+ "date": "2026-12-08",
+ "size": 3813387,
+ "sha256": "4ad99d1fce522d7aff5ddceb57be32b959b47c41612ed7fab6da7fb7790f53b6",
  "notes": [
-  "Cash box SC-205: new \ud83d\udcca SC-205 Excel button - the complete form as an Excel file (also in the month-end Excel ZIP)",
-  "Canteen \u203a Products & count: new \ud83d\udcca Excel button - inventory of the month or the full product list"
+  "Crew change: a sign-off can be entered up to 3 days ahead - the crew member stays on board (and in the canteen lists) until that date",
+  "Confirm planned sign-on: the relieved crew member is no longer ticked automatically - sign on the new crew first and sign off the relieved one separately"
  ],
  "history": {
   "6.77": [
@@ -73,6 +73,10 @@
   "6.97": [
    "Cash box SC-205: new \ud83d\udcca SC-205 Excel button - the complete form as an Excel file (also in the month-end Excel ZIP)",
    "Canteen \u203a Products & count: new \ud83d\udcca Excel button - inventory of the month or the full product list"
+  ],
+  "6.98": [
+   "Crew change: a sign-off can be entered up to 3 days ahead - the crew member stays on board (and in the canteen lists) until that date",
+   "Confirm planned sign-on: the relieved crew member is no longer ticked automatically - sign on the new crew first and sign off the relieved one separately"
   ]
  }
 }
