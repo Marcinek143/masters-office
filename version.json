@@ -1,11 +1,11 @@
 {
- "version": "6.99",
- "file": "Masters_Office_6.99.html",
+ "version": "7.00",
+ "file": "Masters_Office_7.00.html",
  "date": "2026-12-08",
- "size": 3816108,
- "sha256": "cbbdb469ad37103efa3199c649abbf3ae0272e2e4063e06bbbc08880a254aa7b",
+ "size": 3818771,
+ "sha256": "daf53679cbb69a40491d602fee77a3f7c6e4a72d179510b179a6b984a44a0227",
  "notes": [
-  "Cash box SC-205 \u203a Safe count: last month's pieces shown next to this month's, and a printable count sheet (\ud83d\udda8 Count sheet)"
+  "Handover \u203a Safe count: the pieces of the last SC-205 count shown next to the count, and a printable count sheet (\ud83d\udda8 Count sheet)"
  ],
  "history": {
   "6.77": [
@@ -79,6 +79,9 @@
   ],
   "6.99": [
    "Cash box SC-205 \u203a Safe count: last month's pieces shown next to this month's, and a printable count sheet (\ud83d\udda8 Count sheet)"
+  ],
+  "7.00": [
+   "Handover \u203a Safe count: the pieces of the last SC-205 count shown next to the count, and a printable count sheet (\ud83d\udda8 Count sheet)"
   ]
  }
 }

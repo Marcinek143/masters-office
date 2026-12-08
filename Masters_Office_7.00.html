@@ -1282,7 +1282,7 @@ const SC212_TPL = {"styles": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalon
    Data rules follow the Excel workbook V7.5 (tables tblCrew, tblProducts, tblSales,
    tblStockIn, tblExpired, tblSundries, tblContracts, tblAudit and the Lists sheet).
    ===================================================================== */
-const APP_VER = '6.99';
+const APP_VER = '7.00';
 const SCHEMA = 1;
 const DATA_FILE = 'canteen-data.json';
 const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -3943,18 +3943,36 @@ function repAcct() {       // every crew member of the month: canteen purchases 
     summary: [['Crew on board', String(on.length)], ['Signed off this month', String(off.length)], ['Canteen purchases', usd(tS)], ['Cash advances USD', usd(tA.USD)], ['Cash advances EUR', '€ ' + m2(tA.EUR)], ['TOTAL USD *', usd(tS + tA.USD + tA.EUR * rate), 1]],
     note: '* TOTAL USD = canteen purchases + advance USD + advance EUR × rate (Pay data). Signed-off crew: purchases and advances up to the sign-off date - use these figures on the final wage account / EOT & deductions.', sign: masterSign()};
 }
-function repSafeCount() {      // 6.99 empty sheet for the physical count of the safe - last month's pieces for comparison
-  const k = curMK(), P = pay(), lm = P.counts[prevMK(k)] || null, bm = bookMonth(k), pm = prevMK(k), PM = MON[+pm.slice(5) - 1] + ' ' + pm.slice(0, 4);
-  const sec = cur => { const sym = cur === 'EUR' ? '€' : '$', lp = n => lm && lm[cur] && lm[cur][n] !== undefined && lm[cur][n] !== '' ? lm[cur][n] : '';
-    return {title: cur === 'EUR' ? 'EURO' : 'US DOLLAR', cols: [{h: 'NOTE'}, {h: 'LAST MONTH · PIECES', cls: 'c'}, {h: 'PIECES COUNTED', cls: 'c w'}, {h: 'VALUE ' + cur, cls: 'r w'}],
-      rows: [...NOTES[cur].map(n => ({cells: [sym + n, lp(n), '', ''], cls: 'mid'})), {cells: ['coins / other (amount)', lp('other') === '' ? '' : m2(num(lp('other'))), '', ''], cls: 'mid'},
-        {cells: ['TOTAL COUNTED', lm ? m2(countTotal(lm, cur) || 0) : '', '', ''], cls: 'mid tot'}, {cells: ['Book balance (cash book)', '', '', bm.bf ? m2(bm.cf[cur]) : ''], cls: 'mid'}, {cells: ['Difference', '', '', ''], cls: 'mid'}]}; };
-  return {id: 'safecount', band: 'PAYROLL & CASH', colw: [34, 22, 22, 22], file: 'Safe_count_sheet_' + k, title: '💰 Safe count sheet', sub: 'CASH IN SAFE · PHYSICAL COUNT',
-    meta: [['Vessel', DB.meta.vessel || '—'], ['Month', MON[V.m] + ' ' + V.y], ['Date of count', '…………………………'], ['Last month', lm ? PM + (lm.at ? ' · counted ' + fmtD(lm.at.slice(0, 10)) : '') : PM + ' · not counted']],
-    controls: '<button class="back" data-go="p-cash">◄ CASH BOX</button>', sections: [sec('USD'), sec('EUR')],
-    note: 'Count every note in the safe, write the pieces and the value, then type the pieces on Cash box · SC-205 › Safe count. Book balance = the cash book on the day this sheet was printed.', sign: masterSign('<div><span class="sig wide"></span><small>Witness</small><b>&nbsp;</b><small>name &amp; signature</small></div>')};
+/* 6.99 / 7.00 empty sheet for the physical count of the safe, with the pieces of the last count for comparison - Cash box and Handover */
+function lastHandCount(D) {   // the last SC-205 safe count up to the handover day: its own month if counted, else the month before
+  const P = pay(), k = mOf(D.date || today()), c = P.counts[k] && countTotal(P.counts[k], 'USD') !== null && (!P.counts[k].at || P.counts[k].at.slice(0, 10) <= (D.date || today())) ? P.counts[k] : null;
+  return c ? {cnt: c, lbl: mLabel(k)} : {cnt: P.counts[prevMK(k)] || null, lbl: mLabel(prevMK(k))};
 }
-REPORTS.safecount = repSafeCount; PAY_PAGES.push('safecount');
+function safeSheet(o) {        // o: {id, file, title, sub, ref, refH, refLbl, book, meta, back, note, sign}
+  const lm = o.ref;
+  const sec = cur => { const sym = cur === 'EUR' ? '€' : '$', lp = n => lm && lm[cur] && lm[cur][n] !== undefined && lm[cur][n] !== '' ? lm[cur][n] : '';
+    return {title: cur === 'EUR' ? 'EURO' : 'US DOLLAR', cols: [{h: 'NOTE'}, {h: o.refH + ' · PIECES', cls: 'c'}, {h: 'PIECES COUNTED', cls: 'c w'}, {h: 'VALUE ' + cur, cls: 'r w'}],
+      rows: [...NOTES[cur].map(n => ({cells: [sym + n, lp(n), '', ''], cls: 'mid'})), {cells: ['coins / other (amount)', lp('other') === '' ? '' : m2(num(lp('other'))), '', ''], cls: 'mid'},
+        {cells: ['TOTAL COUNTED', lm ? m2(countTotal(lm, cur) || 0) : '', '', ''], cls: 'mid tot'}, {cells: ['Book balance (cash book)', '', '', o.book ? m2(o.book[cur]) : ''], cls: 'mid'}, {cells: ['Difference', '', '', ''], cls: 'mid'}]}; };
+  return {id: o.id, band: 'PAYROLL & CASH', colw: [34, 22, 22, 22], file: o.file, title: o.title, sub: o.sub,
+    meta: [['Vessel', DB.meta.vessel || '—'], ...o.meta, [o.refH.charAt(0) + o.refH.slice(1).toLowerCase(), lm ? o.refLbl + (lm.at ? ' · counted ' + fmtD(lm.at.slice(0, 10)) : '') : o.refLbl + ' · not counted']],
+    controls: o.back, sections: [sec('USD'), sec('EUR')], note: o.note, sign: o.sign};
+}
+function repSafeCount() {
+  const k = curMK(), bm = bookMonth(k), pm = prevMK(k);
+  return safeSheet({id: 'safecount', file: 'Safe_count_sheet_' + k, title: '💰 Safe count sheet', sub: 'CASH IN SAFE · PHYSICAL COUNT', ref: pay().counts[pm] || null, refH: 'LAST MONTH', refLbl: mLabel(pm), book: bm.bf ? bm.cf : null,
+    meta: [['Month', MON[V.m] + ' ' + V.y], ['Date of count', '…………………………']], back: '<button class="back" data-go="p-cash">◄ CASH BOX</button>',
+    note: 'Count every note in the safe, write the pieces and the value, then type the pieces on Cash box · SC-205 › Safe count. Book balance = the cash book on the day this sheet was printed.',
+    sign: masterSign('<div><span class="sig wide"></span><small>Witness</small><b>&nbsp;</b><small>name &amp; signature</small></div>')});
+}
+function repHandCount() {
+  const D = handDraft(), L = lastHandCount(D), bk = bookAt(D.date);
+  return safeSheet({id: 'handcount', file: 'Handover_safe_count_sheet_' + (D.date || today()), title: '💰 Handover · safe count sheet', sub: 'CASH IN SAFE · COUNT AT HANDOVER', ref: L.cnt, refH: 'LAST COUNT', refLbl: L.lbl, book: bk,
+    meta: [['Handover', (D.date ? fmtD(D.date) : '…………') + (D.port ? ' · ' + D.port : '')], ['Masters', (D.from || '…………') + ' → ' + (D.to || '…………')]], back: '<button class="back" data-go="p-hand">◄ HANDOVER</button>',
+    note: 'Count the safe together, write the pieces and the value, then type the pieces on Handover › Safe count at handover. Book balance = the cash book on the handover day.',
+    sign: `<div class="signs"><div><span class="sig wide"></span><small>Outgoing Master</small><b>${esc(D.from || '')}</b></div><div><span class="sig wide"></span><small>Incoming Master</small><b>${esc(D.to || '')}</b></div></div>`});
+}
+REPORTS.safecount = repSafeCount; REPORTS.handcount = repHandCount; PAY_PAGES.push('safecount', 'handcount');
 REPORTS.sc205 = repSC205; REPORTS.sc213 = repSC213; REPORTS['p-acct'] = repAcct; REPORTS.sc213b = repSC213Blank;
 
 /* =====================================================================
@@ -5146,8 +5164,9 @@ function repHand() {
     sign: `<div class="signs"><div><span class="sig wide"></span><small>Outgoing Master</small><b>${esc(D.from || '')}</b></div><div><span class="sig wide"></span><small>Incoming Master</small><b>${esc(D.to || '')}</b></div></div>`};
 }
 function handControls(D, bk, wb, H) {
-  const cntRow = cur => NOTES[cur].map(n => `<tr><td>${cur === 'EUR' ? '€' : '$'}${n}</td><td class="c"><input class="cellin num c" type="number" min="0" step="1" data-hcnt="${cur}" data-n="${n}" value="${esc((D.cnt[cur] || {})[n] ?? '')}"></td><td class="r num">${num((D.cnt[cur] || {})[n]) ? m2(n * num(D.cnt[cur][n])) : ''}</td></tr>`).join('')
-    + `<tr><td>coins / other</td><td class="c"><input class="cellin num c" type="number" min="0" step="any" data-hcnt="${cur}" data-n="other" value="${esc((D.cnt[cur] || {}).other ?? '')}"></td><td></td></tr><tr class="tot"><td>Counted</td><td></td><td class="r num">${hCnt(D, cur) === null ? '' : m2(hCnt(D, cur))}</td></tr>`;
+  const L = lastHandCount(D), lm = L.cnt, lmP = (cur, n) => lm && lm[cur] && lm[cur][n] !== undefined && lm[cur][n] !== '' ? esc(lm[cur][n]) : '';   // 7.00 the last SC-205 count, for comparison
+  const cntRow = cur => NOTES[cur].map(n => `<tr><td>${cur === 'EUR' ? '€' : '$'}${n}</td><td class="c num mute lmc">${lmP(cur, n)}</td><td class="c"><input class="cellin num c" type="number" min="0" step="1" data-hcnt="${cur}" data-n="${n}" value="${esc((D.cnt[cur] || {})[n] ?? '')}"></td><td class="r num">${num((D.cnt[cur] || {})[n]) ? m2(n * num(D.cnt[cur][n])) : ''}</td></tr>`).join('')
+    + `<tr><td>coins / other</td><td class="c num mute lmc">${lmP(cur, 'other')}</td><td class="c"><input class="cellin num c" type="number" min="0" step="any" data-hcnt="${cur}" data-n="other" value="${esc((D.cnt[cur] || {}).other ?? '')}"></td><td></td></tr><tr class="tot"><td>Counted</td><td class="c num mute">${lm ? m2(countTotal(lm, cur) || 0) : ''}</td><td></td><td class="r num">${hCnt(D, cur) === null ? '' : m2(hCnt(D, cur))}</td></tr>`;
   const inp = (key, l, type, ph) => `<label>${l}<input ${type === 'd' ? 'type="date"' : type === 'n' ? 'type="number" step="any"' : ''} data-hand="${key}" value="${esc(D[key] ?? '')}" placeholder="${esc(ph || '')}"></label>`;
   const pend = H.pending;
   return `${pend ? `<div class="msg ok closedbar">🤝 Handover ${esc(fmtD(pend.date))} · ${esc(pend.from)} → ${esc(pend.to)} completed - waiting for "Handover received" by the incoming Master.</div>` : ''}
@@ -5158,8 +5177,8 @@ function handControls(D, bk, wb, H) {
      ${wb ? `<div class="fgrid f4" style="margin-top:8px">${inp('wU', 'Welfare fund counted · USD', 'n', m2(wb.USD))}${inp('wE', 'Welfare fund counted · EUR', 'n', m2(wb.EUR))}<span></span><span></span></div>` : ''}
      <label class="lbl2">Remarks for the incoming Master<textarea data-hand="notes" rows="4" placeholder="one item per line - e.g. Chief Cook sign-off in Rotterdam · agent cash expected in Algeciras">${esc(D.notes || '')}</textarea></label>
      <p class="hint">Cash book balance on the handover day: ${bk ? '$ ' + m2(bk.USD) + ' · € ' + m2(bk.EUR) : 'cash book not started'}. Count the safe together - the report shows any difference. <b>Complete handover</b> saves a backup, makes the incoming Master the Master of the vessel (and admin login) and asks him to confirm "Handover received".</p></div></section>
-    <section class="panel"><div class="ph">💰 SAFE COUNT AT HANDOVER</div><div class="cnt2"><table class="pt"><thead><tr><th>USD</th><th class="c">PIECES</th><th class="r">VALUE</th></tr></thead><tbody>${cntRow('USD')}</tbody></table>
-     <table class="pt"><thead><tr><th>EUR</th><th class="c">PIECES</th><th class="r">VALUE</th></tr></thead><tbody>${cntRow('EUR')}</tbody></table></div></section></div>
+    <section class="panel"><div class="ph">💰 SAFE COUNT AT HANDOVER<small>${lm ? 'last count: SC-205 ' + esc(L.lbl) + (lm.at ? ' · ' + esc(fmtD(lm.at.slice(0, 10))) : '') : 'no earlier SC-205 count'}</small><span class="phb"><button class="mini" data-pdf="handcount" title="Print an empty count sheet with the pieces of the last count">🖨 Count sheet</button></span></div><div class="cnt2"><table class="pt"><thead><tr><th>USD</th><th class="c" title="pieces of the last SC-205 safe count">LAST COUNT</th><th class="c">PIECES</th><th class="r">VALUE</th></tr></thead><tbody>${cntRow('USD')}</tbody></table>
+     <table class="pt"><thead><tr><th>EUR</th><th class="c" title="pieces of the last SC-205 safe count">LAST COUNT</th><th class="c">PIECES</th><th class="r">VALUE</th></tr></thead><tbody>${cntRow('EUR')}</tbody></table></div></section></div>
    ${H.done.length ? `<section class="panel" style="margin-bottom:14px"><div class="ph">📚 EARLIER HANDOVERS<small>${H.done.length}</small></div><div class="scroll"><table class="pt"><thead><tr><th>DATE</th><th>PORT</th><th>OUTGOING → INCOMING</th><th>STATUS</th><th></th></tr></thead><tbody>${H.done.slice().reverse().map(r => `<tr><td class="nowrap">${esc(fmtD(r.date))}</td><td>${esc(r.port || '')}</td><td>${esc(r.from)} → ${esc(r.to)}</td><td>${r.acc ? (r.accRem ? '<span class="tag x">received with remarks</span> <small class="mute">' + esc(r.accRem) + '</small>' : '<span class="tag k">✓ received ' + esc(fmtD(r.acc.slice(0, 10))) + '</span>') : '<span class="tag">waiting for confirmation</span>'}</td><td>${r.html ? `<button class="mini" data-pa="hand-view" data-id="${r.id}">View / Print</button>` : ''}</td></tr>`).join('')}</tbody></table></div></section>` : ''}`;
 }
 REPORTS['p-hand'] = repHand;
