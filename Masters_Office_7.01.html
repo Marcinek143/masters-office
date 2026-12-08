@@ -1282,7 +1282,7 @@ const SC212_TPL = {"styles": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalon
    Data rules follow the Excel workbook V7.5 (tables tblCrew, tblProducts, tblSales,
    tblStockIn, tblExpired, tblSundries, tblContracts, tblAudit and the Lists sheet).
    ===================================================================== */
-const APP_VER = '7.00';
+const APP_VER = '7.01';
 const SCHEMA = 1;
 const DATA_FILE = 'canteen-data.json';
 const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -5094,13 +5094,21 @@ const handDraft = () => { const H = hand(); H.draft = H.draft || {date: today(),
   if (pl) { if (!D.typed.to) { D.to = pl.name; D.auto.to = 1; } if (!D.typed.date && pl.date) { D.date = pl.date; D.auto.date = 1; } if (!D.typed.port && pl.port) { D.port = pl.port; D.auto.port = 1; } if (!D.typed.from && pl.rel) { D.from = pl.rel; D.auto.from = 1; } }
   return D; };
 const hCnt = (D, cur) => Object.values((D.cnt || {})[cur] || {}).some(v => v !== '' && v !== null && v !== undefined) ? countTotal(D.cnt, cur) : null;   // null = not counted
+// 7.01 the canteen lines of the cash book / welfare fund are dated on the last day of the month (cash sales, bond store for crew
+// entertainment) - at a handover before that day they count with the canteen sales up to the handover day, so SC-201 agrees with SC-205
+const saleTo = (t, k, date) => r2(DB.sales.filter(r => mOf(r.date) === k && r.date <= date && typeOf(r.account) === t).reduce((v, r) => v + r.qty * r.price, 0));
+function amtAt(l, date) {
+  const k = mOf(date), t = {['cs' + k]: 'Cash', ['wb' + k]: 'Welfare', ['wfb' + k]: 'Welfare'}[l.id];
+  if (t && l.date > date && mOf(l.date) === k) return l.edited ? l.amt : saleTo(t, k, date);
+  return l.date <= date ? l.amt : 0;
+}
 function bookAt(date) {           // cash book balance at the end of a day
   const bm = pay().open ? bookMonth(mOf(date)) : null; if (!bm || !bm.bf) return null;
-  const b = {...bm.bf}; bm.lines.filter(l => l.date <= date).forEach(l => { b[l.cur] += l.dir === 'in' ? l.amt : -l.amt; }); return {USD: r2(b.USD), EUR: r2(b.EUR)};
+  const b = {...bm.bf}; bm.lines.forEach(l => { const a = amtAt(l, date); b[l.cur] += l.dir === 'in' ? a : -a; }); return {USD: r2(b.USD), EUR: r2(b.EUR)};
 }
 function welfAt(date) {
   const k = mOf(date); if (!welfOn(k)) return null; const z = welfMonth(k), b = {...z.bf};
-  z.lines.filter(l => l.date <= date).forEach(l => { b[l.cur] += l.dir === 'in' ? l.amt : -l.amt; }); return {USD: r2(b.USD), EUR: r2(b.EUR)};
+  z.lines.forEach(l => { const a = amtAt(l, date); b[l.cur] += l.dir === 'in' ? a : -a; }); return {USD: r2(b.USD), EUR: r2(b.EUR)};
 }
 function handOpenItems(D) {       // what the incoming Master has to know - made by the program
   const k = mOf(D.date), [y, m] = k.split('-').map(Number), c = calc(y, m - 1), out = [], P = pay();

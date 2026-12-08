@@ -1,11 +1,11 @@
 {
- "version": "7.00",
- "file": "Masters_Office_7.00.html",
+ "version": "7.01",
+ "file": "Masters_Office_7.01.html",
  "date": "2026-12-08",
- "size": 3818771,
- "sha256": "daf53679cbb69a40491d602fee77a3f7c6e4a72d179510b179a6b984a44a0227",
+ "size": 3819440,
+ "sha256": "7d84c4aa75961a103ac52ba00fada4b078dc55d7b0786d7fcbd334cbcef733a9",
  "notes": [
-  "Handover \u203a Safe count: the pieces of the last SC-205 count shown next to the count, and a printable count sheet (\ud83d\udda8 Count sheet)"
+  "Handover: SC-201 and the handover report now show the same cash as SC-205 - the canteen cash sales and the bond store for crew entertainment (booked on the last day of the month) are counted up to the handover day"
  ],
  "history": {
   "6.77": [
@@ -82,6 +82,9 @@
   ],
   "7.00": [
    "Handover \u203a Safe count: the pieces of the last SC-205 count shown next to the count, and a printable count sheet (\ud83d\udda8 Count sheet)"
+  ],
+  "7.01": [
+   "Handover: SC-201 and the handover report now show the same cash as SC-205 - the canteen cash sales and the bond store for crew entertainment (booked on the last day of the month) are counted up to the handover day"
   ]
  }
 }
