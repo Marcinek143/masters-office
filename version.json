@@ -1,12 +1,11 @@
 {
- "version": "6.98",
- "file": "Masters_Office_6.98.html",
+ "version": "6.99",
+ "file": "Masters_Office_6.99.html",
  "date": "2026-12-08",
- "size": 3813387,
- "sha256": "4ad99d1fce522d7aff5ddceb57be32b959b47c41612ed7fab6da7fb7790f53b6",
+ "size": 3816108,
+ "sha256": "cbbdb469ad37103efa3199c649abbf3ae0272e2e4063e06bbbc08880a254aa7b",
  "notes": [
-  "Crew change: a sign-off can be entered up to 3 days ahead - the crew member stays on board (and in the canteen lists) until that date",
-  "Confirm planned sign-on: the relieved crew member is no longer ticked automatically - sign on the new crew first and sign off the relieved one separately"
+  "Cash box SC-205 \u203a Safe count: last month's pieces shown next to this month's, and a printable count sheet (\ud83d\udda8 Count sheet)"
  ],
  "history": {
   "6.77": [
@@ -77,6 +76,9 @@
   "6.98": [
    "Crew change: a sign-off can be entered up to 3 days ahead - the crew member stays on board (and in the canteen lists) until that date",
    "Confirm planned sign-on: the relieved crew member is no longer ticked automatically - sign on the new crew first and sign off the relieved one separately"
+  ],
+  "6.99": [
+   "Cash box SC-205 \u203a Safe count: last month's pieces shown next to this month's, and a printable count sheet (\ud83d\udda8 Count sheet)"
   ]
  }
 }

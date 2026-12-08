@@ -666,7 +666,7 @@ table.pt tr.offr td{background:color-mix(in srgb,var(--red-soft) 35%,transparent
 
 table.rt tr.subh td{background:var(--r-strip,#E8EEF6)!important;font-weight:800;font-size:10.5px;letter-spacing:.08em;color:var(--r-navy,#13294B);padding-top:7px;padding-bottom:4px;border-top:2px solid var(--r-navy,#13294B)}
 
-table.rt tr.tall td{height:34px}table.rt th.w,table.rt td.w{width:120px}table.rt th.sw,table.rt td.sw{width:190px}
+table.rt tr.tall td{height:34px}table.rt tr.mid td{height:27px}table.rt th.w,table.rt td.w{width:120px}table.rt th.sw,table.rt td.sw{width:190px}
 
 .algrid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:12px;align-items:start}
 table.allist tr.selr td{background:#FBF1DC;font-weight:700}:root[data-theme="dark"] table.allist tr.selr td{background:#3A2E12}
@@ -1282,7 +1282,7 @@ const SC212_TPL = {"styles": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalon
    Data rules follow the Excel workbook V7.5 (tables tblCrew, tblProducts, tblSales,
    tblStockIn, tblExpired, tblSundries, tblContracts, tblAudit and the Lists sheet).
    ===================================================================== */
-const APP_VER = '6.98';
+const APP_VER = '6.99';
 const SCHEMA = 1;
 const DATA_FILE = 'canteen-data.json';
 const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -3687,8 +3687,9 @@ function cashPage() {
     <td class="r num pos">${l.dir === 'in' && l.cur === 'USD' ? m2(l.amt) : ''}</td><td class="r num neg">${l.dir === 'out' && l.cur === 'USD' ? m2(l.amt) : ''}</td><td class="r num pos">${l.dir === 'in' && l.cur === 'EUR' ? m2(l.amt) : ''}</td><td class="r num neg">${l.dir === 'out' && l.cur === 'EUR' ? m2(l.amt) : ''}</td>
     <td class="nowrap">${l.auto ? `<small class="mute">auto${l.edited ? ' · edited' : ''}</small> <button class="mini" data-pa="cash-auto" data-id="${l.id}">Edit</button>` : `<button class="mini" data-pa="cash-edit" data-id="${l.id}">Edit</button>${l.rc ? ` <button class="mini" data-pa="cash-rc" data-id="${l.id}" title="Receipt no. ${l.rc.no}">🧾 ${l.rc.no}</button>` : ''}`}</td></tr>`;
   const cU = countTotal(cnt, 'USD'), cE = countTotal(cnt, 'EUR'), dU = cU === null ? null : r2(cU - bm.cf.USD), dE = cE === null ? null : r2(cE - bm.cf.EUR);
-  const cntRows = cur => NOTES[cur].map(n => `<tr><td>${cur === 'EUR' ? '€' : '$'}${n}</td><td class="c"><input class="cellin num c" type="number" min="0" step="1" data-pcnt="${cur}" data-n="${n}" value="${esc(cnt && cnt[cur] ? cnt[cur][n] ?? '' : '')}"></td><td class="r num" id="cv${cur}${n}">${cnt && cnt[cur] && num(cnt[cur][n]) ? m2(n * num(cnt[cur][n])) : ''}</td></tr>`).join('')
-    + `<tr><td>coins / other</td><td class="c"><input class="cellin num c" type="number" min="0" step="any" data-pcnt="${cur}" data-n="other" value="${esc(cnt && cnt[cur] ? cnt[cur].other ?? '' : '')}"></td><td></td></tr>`;
+  const lm = P.counts[prevMK(k)] || null, lmP = (cur, n) => lm && lm[cur] && lm[cur][n] !== undefined && lm[cur][n] !== '' ? esc(lm[cur][n]) : '';   // 6.99 last month's count, for comparison
+  const cntRows = cur => NOTES[cur].map(n => `<tr><td>${cur === 'EUR' ? '€' : '$'}${n}</td><td class="c num mute lmc">${lmP(cur, n)}</td><td class="c"><input class="cellin num c" type="number" min="0" step="1" data-pcnt="${cur}" data-n="${n}" value="${esc(cnt && cnt[cur] ? cnt[cur][n] ?? '' : '')}"></td><td class="r num" id="cv${cur}${n}">${cnt && cnt[cur] && num(cnt[cur][n]) ? m2(n * num(cnt[cur][n])) : ''}</td></tr>`).join('')
+    + `<tr><td>coins / other</td><td class="c num mute lmc">${lmP(cur, 'other')}</td><td class="c"><input class="cellin num c" type="number" min="0" step="any" data-pcnt="${cur}" data-n="other" value="${esc(cnt && cnt[cur] ? cnt[cur].other ?? '' : '')}"></td><td></td></tr>`;
   $('#main').innerHTML = pageHead('🏦 Cash box · SC-205', 'One cash book in USD and EUR. Type receipts and payments here - cash advances and the canteen cash sales are posted by themselves (marked AUTO, click the label to open the page they come from).', `<button class="qb" data-go="sc205">🖨 SC-205 · Print / PDF</button><button class="qb xl" data-pa="sc205-xlsx">📊 SC-205 Excel</button>${bm.closed ? '' : '<button class="qb" data-pa="pay-close">🔒 Close ' + MON[V.m] + '</button>'}`) + closedBar(k) + `
    ${ctmPendingBar(k)}<div class="cbgrid">
     <section class="panel"><div class="ph">CASH BOOK · ${MON[V.m].toUpperCase()} ${V.y}<span class="phb"><button class="mini" data-pa="cash-add" data-dir="in">+ Receipt</button><button class="mini" data-pa="cash-add" data-dir="out">+ Payment</button><button class="mini" data-pa="cash-deliv">+ Canteen delivery paid in cash</button></span></div>
@@ -3699,11 +3700,11 @@ function cashPage() {
       <tr class="cfrow"><td></td><td><b>BALANCE CASH TO NEXT MONTH</b></td><td></td><td class="r num" colspan="2"><b>$ ${m2(bm.cf.USD)}</b></td><td class="r num" colspan="2"><b>€ ${m2(bm.cf.EUR)}</b></td><td></td></tr>
      </tbody></table></div></section>
     <div class="pcol">
-     <section class="panel"><div class="ph gold">💰 SAFE COUNT<small>${cnt && cnt.at ? esc(cnt.at.slice(0, 16)) : 'not counted this month'}</small></div><div class="cnt2">
-      <table class="pt"><thead><tr><th>USD</th><th class="c">PIECES</th><th class="r">VALUE</th></tr></thead><tbody>${cntRows('USD')}
-       <tr class="tot"><td>Counted</td><td></td><td class="r num" id="ctUSD">${cU === null ? '' : m2(cU)}</td></tr></tbody></table>
-      <table class="pt"><thead><tr><th>EUR</th><th class="c">PIECES</th><th class="r">VALUE</th></tr></thead><tbody>${cntRows('EUR')}
-       <tr class="tot"><td>Counted</td><td></td><td class="r num" id="ctEUR">${cE === null ? '' : m2(cE)}</td></tr></tbody></table></div>
+     <section class="panel"><div class="ph gold">💰 SAFE COUNT<small>${cnt && cnt.at ? esc(cnt.at.slice(0, 16)) : 'not counted this month'}</small><span class="phb"><button class="mini" data-pdf="safecount" title="Print an empty count sheet with last month's pieces">🖨 Count sheet</button></span></div><div class="cnt2">
+      <table class="pt"><thead><tr><th>USD</th><th class="c" title="pieces counted last month">LAST MONTH</th><th class="c">PIECES</th><th class="r">VALUE</th></tr></thead><tbody>${cntRows('USD')}
+       <tr class="tot"><td>Counted</td><td class="c num mute">${lm ? m2(countTotal(lm, 'USD') || 0) : ''}</td><td></td><td class="r num" id="ctUSD">${cU === null ? '' : m2(cU)}</td></tr></tbody></table>
+      <table class="pt"><thead><tr><th>EUR</th><th class="c" title="pieces counted last month">LAST MONTH</th><th class="c">PIECES</th><th class="r">VALUE</th></tr></thead><tbody>${cntRows('EUR')}
+       <tr class="tot"><td>Counted</td><td class="c num mute">${lm ? m2(countTotal(lm, 'EUR') || 0) : ''}</td><td></td><td class="r num" id="ctEUR">${cE === null ? '' : m2(cE)}</td></tr></tbody></table></div>
       <div class="pb" id="cntres">${cntResult(dU, dE)}</div></section>
      <section class="panel"><div class="ph can">🛒 BONDED STORES · FROM THE CANTEEN</div><div class="scroll"><table class="pt"><tbody>
       <tr><td>From previous month</td><td class="r num">${m2(bs.bf)}</td></tr><tr><td>Received · invoice value</td><td class="r num">${m2(bs.rec)}</td></tr>${bs.parts.map(([t, v]) => `<tr><td>${esc(t)}</td><td class="r num">− ${m2(v)}</td></tr>`).join('')}
@@ -3942,6 +3943,18 @@ function repAcct() {       // every crew member of the month: canteen purchases 
     summary: [['Crew on board', String(on.length)], ['Signed off this month', String(off.length)], ['Canteen purchases', usd(tS)], ['Cash advances USD', usd(tA.USD)], ['Cash advances EUR', '€ ' + m2(tA.EUR)], ['TOTAL USD *', usd(tS + tA.USD + tA.EUR * rate), 1]],
     note: '* TOTAL USD = canteen purchases + advance USD + advance EUR × rate (Pay data). Signed-off crew: purchases and advances up to the sign-off date - use these figures on the final wage account / EOT & deductions.', sign: masterSign()};
 }
+function repSafeCount() {      // 6.99 empty sheet for the physical count of the safe - last month's pieces for comparison
+  const k = curMK(), P = pay(), lm = P.counts[prevMK(k)] || null, bm = bookMonth(k), pm = prevMK(k), PM = MON[+pm.slice(5) - 1] + ' ' + pm.slice(0, 4);
+  const sec = cur => { const sym = cur === 'EUR' ? '€' : '$', lp = n => lm && lm[cur] && lm[cur][n] !== undefined && lm[cur][n] !== '' ? lm[cur][n] : '';
+    return {title: cur === 'EUR' ? 'EURO' : 'US DOLLAR', cols: [{h: 'NOTE'}, {h: 'LAST MONTH · PIECES', cls: 'c'}, {h: 'PIECES COUNTED', cls: 'c w'}, {h: 'VALUE ' + cur, cls: 'r w'}],
+      rows: [...NOTES[cur].map(n => ({cells: [sym + n, lp(n), '', ''], cls: 'mid'})), {cells: ['coins / other (amount)', lp('other') === '' ? '' : m2(num(lp('other'))), '', ''], cls: 'mid'},
+        {cells: ['TOTAL COUNTED', lm ? m2(countTotal(lm, cur) || 0) : '', '', ''], cls: 'mid tot'}, {cells: ['Book balance (cash book)', '', '', bm.bf ? m2(bm.cf[cur]) : ''], cls: 'mid'}, {cells: ['Difference', '', '', ''], cls: 'mid'}]}; };
+  return {id: 'safecount', band: 'PAYROLL & CASH', colw: [34, 22, 22, 22], file: 'Safe_count_sheet_' + k, title: '💰 Safe count sheet', sub: 'CASH IN SAFE · PHYSICAL COUNT',
+    meta: [['Vessel', DB.meta.vessel || '—'], ['Month', MON[V.m] + ' ' + V.y], ['Date of count', '…………………………'], ['Last month', lm ? PM + (lm.at ? ' · counted ' + fmtD(lm.at.slice(0, 10)) : '') : PM + ' · not counted']],
+    controls: '<button class="back" data-go="p-cash">◄ CASH BOX</button>', sections: [sec('USD'), sec('EUR')],
+    note: 'Count every note in the safe, write the pieces and the value, then type the pieces on Cash box · SC-205 › Safe count. Book balance = the cash book on the day this sheet was printed.', sign: masterSign('<div><span class="sig wide"></span><small>Witness</small><b>&nbsp;</b><small>name &amp; signature</small></div>')};
+}
+REPORTS.safecount = repSafeCount; PAY_PAGES.push('safecount');
 REPORTS.sc205 = repSC205; REPORTS.sc213 = repSC213; REPORTS['p-acct'] = repAcct; REPORTS.sc213b = repSC213Blank;
 
 /* =====================================================================
