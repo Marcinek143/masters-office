@@ -1282,7 +1282,7 @@ const SC212_TPL = {"styles": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalon
    Data rules follow the Excel workbook V7.5 (tables tblCrew, tblProducts, tblSales,
    tblStockIn, tblExpired, tblSundries, tblContracts, tblAudit and the Lists sheet).
    ===================================================================== */
-const APP_VER = '7.01';
+const APP_VER = '7.02';
 const SCHEMA = 1;
 const DATA_FILE = 'canteen-data.json';
 const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -5813,6 +5813,7 @@ const XZ = {      // tiny zip writer (stored, no compression) - enough for an .x
   crcT: (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })(),
   crc(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = XZ.crcT[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; },
   zip(files) {      // files: [[name, string]]
+    if (files.some(f => f[0] === 'xl/workbook.xml')) files = xlProps(files);   // every Excel workbook: author in the file properties
     const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
     const u16 = v => [v & 255, (v >>> 8) & 255], u32 = v => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
     for (const [name, txt] of files) {
@@ -5826,6 +5827,19 @@ const XZ = {      // tiny zip writer (stored, no compression) - enough for an .x
     return new Blob([...parts, ...cen, new Uint8Array([0x50, 0x4b, 5, 6, 0, 0, 0, 0, ...u16(files.length), ...u16(files.length), ...u32(csz), ...u32(off), 0, 0])], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
   }
 };
+/* 7.02 file properties of every exported Excel workbook (File › Info): Author and Last modified by */
+const XL_AUTHOR = 'Marcin Pochylski';
+function xlProps(files) {
+  const dt = new Date().toISOString().replace(/\.\d+Z$/, 'Z'), P = 'http://schemas.openxmlformats.org/', ct = 'application/vnd.openxmlformats-';
+  files = files.filter(f => !/^docProps\//.test(f[0])).map(([n, t]) => {
+    if (typeof t !== 'string') return [n, t];
+    if (n === '[Content_Types].xml') { t = t.replace(/<Override PartName="\/docProps\/[^>]*\/>/g, '').replace('</Types>', `<Override PartName="/docProps/core.xml" ContentType="${ct}package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="${ct}officedocument.extended-properties+xml"/></Types>`); }
+    if (n === '_rels/.rels') { t = t.replace(/<Relationship [^>]*Target="\/?docProps\/[^>]*\/>/g, '').replace('</Relationships>', `<Relationship Id="rDPc" Type="${P}package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rDPa" Type="${P}officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>`); }
+    return [n, t]; });
+  files.push(['docProps/core.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="${P}package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:creator>${XL_AUTHOR}</dc:creator><cp:lastModifiedBy>${XL_AUTHOR}</cp:lastModifiedBy><dcterms:created xsi:type="dcterms:W3CDTF">${dt}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${dt}</dcterms:modified></cp:coreProperties>`],
+    ['docProps/app.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Properties xmlns="${P}officeDocument/2006/extended-properties" xmlns:vt="${P}officeDocument/2006/docPropsVTypes"><Application>Master's Office ${APP_VER}</Application></Properties>`]);
+  return files;
+}
 const xe = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const xSerial = d => Math.round((Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) - Date.UTC(1899, 11, 30)) / 864e5);
 const RANKCODE = r => { const s = (r || '').toLowerCase(); return /bosun|boatswain/.test(s) ? 'BSN' : /^ab|able/.test(s) ? 'AB' : /^os|ordinary/.test(s) ? 'OS' : /fitter/.test(s) ? 'FTR' : /oiler/.test(s) ? 'OLR' : /wiper/.test(s) ? 'WPR' : /chief cook|c\/ck|^cook/.test(s) ? 'C/CK' : /mess/.test(s) ? 'MS' : (r || '').toUpperCase(); };

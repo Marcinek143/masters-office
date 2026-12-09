@@ -1,11 +1,11 @@
 {
- "version": "7.01",
- "file": "Masters_Office_7.01.html",
- "date": "2026-12-08",
- "size": 3819440,
- "sha256": "7d84c4aa75961a103ac52ba00fada4b078dc55d7b0786d7fcbd334cbcef733a9",
+ "version": "7.02",
+ "file": "Masters_Office_7.02.html",
+ "date": "2026-12-09",
+ "size": 3821616,
+ "sha256": "53384867e734a589cba711c6c45a61e1fede07c152d5c2f31ac81ea9aa29f539",
  "notes": [
-  "Handover: SC-201 and the handover report now show the same cash as SC-205 - the canteen cash sales and the bond store for crew entertainment (booked on the last day of the month) are counted up to the handover day"
+  "Every Excel file exported by the program now shows the author (Marcin Pochylski) in its file properties"
  ],
  "history": {
   "6.77": [
@@ -85,6 +85,9 @@
   ],
   "7.01": [
    "Handover: SC-201 and the handover report now show the same cash as SC-205 - the canteen cash sales and the bond store for crew entertainment (booked on the last day of the month) are counted up to the handover day"
+  ],
+  "7.02": [
+   "Every Excel file exported by the program now shows the author (Marcin Pochylski) in its file properties"
   ]
  }
 }
